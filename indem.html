@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PLYM Games – Gaming Café OS</title>
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<!-- Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+body {
+  font-family: 'Inter', sans-serif;
+  background: radial-gradient(1200px at top left, #312e81, #020617);
+  color: #e5e7eb;
+}
+.glass {
+  background: rgba(15,23,42,0.75);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.gradient {
+  background: linear-gradient(90deg,#ec4899,#a855f7);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+</style>
+</head>
+
+<body class="min-h-screen">
+
+<!-- HEADER -->
+<header class="max-w-7xl mx-auto px-6 py-8 flex justify-between items-center">
+  <div class="flex items-center gap-3">
+    <div class="bg-pink-600 p-2 rounded-lg">
+      <i data-lucide="gamepad-2"></i>
+    </div>
+    <h1 class="font-extrabold text-xl tracking-tight">
+      PLYM <span class="text-pink-500">Games</span>
+    </h1>
+  </div>
+
+  <div class="flex gap-3">
+    <span class="px-4 py-1 rounded-full text-xs font-bold bg-green-500/10 text-green-400 border border-green-500/20">
+      ● LIVE BUILD IN PROGRESS
+    </span>
+    <span class="px-4 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+      ⚡ OPTIMIZED FOR GAMING CAFÉS
+    </span>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-start">
+
+<!-- LEFT SECTION -->
+<section>
+  <h2 class="text-5xl font-extrabold leading-tight mb-6">
+    <span class="gradient">Something powerful</span><br>
+    is loading behind this screen.
+  </h2>
+
+  <p class="text-slate-400 max-w-xl mb-8">
+    PLYM Games is building a connected layer for gaming cafés and players:
+    real-time bookings, live sessions, passes, rankings and more — all in one dashboard.
+  </p>
+
+  <div class="flex gap-4 mb-6">
+    <button class="px-6 py-3 rounded-xl bg-pink-600 font-bold hover:bg-pink-500 transition">
+      Get launch update
+    </button>
+    <button class="px-6 py-3 rounded-xl glass hover:bg-white/5 transition">
+      View roadmap
+    </button>
+  </div>
+
+  <div class="flex flex-wrap gap-3 text-xs font-semibold text-slate-400">
+    <span class="px-4 py-2 rounded-full glass">Smart café dashboards</span>
+    <span class="px-4 py-2 rounded-full glass">One-tap session booking</span>
+    <span class="px-4 py-2 rounded-full glass">Razorpay ready</span>
+  </div>
+
+  <div class="mt-10 text-sm text-slate-400">
+    <p><strong>Now:</strong> Core booking flow & café tools in testing.</p>
+    <p class="mt-1"><strong>Next:</strong> Player profiles, rankings, live passes.</p>
+  </div>
+</section>
+
+<!-- RIGHT STATUS PANEL -->
+<section class="glass rounded-3xl p-8 space-y-6">
+
+  <!-- STATUS -->
+  <div class="flex justify-between items-center">
+    <h3 class="font-bold text-slate-300">Build status · PLYM Games</h3>
+    <span id="build-state" class="px-3 py-1 rounded-full text-xs font-bold bg-yellow-500/10 text-yellow-400">
+      Under Development
+    </span>
+  </div>
+
+  <!-- PROGRESS -->
+  <div>
+    <div class="flex justify-between mb-1 text-sm">
+      <span>Frontend experience</span>
+      <span id="progress-text">82%</span>
+    </div>
+    <div class="h-2 rounded-full bg-slate-800">
+      <div id="progress-bar" class="h-full rounded-full bg-pink-600" style="width:0%"></div>
+    </div>
+    <p class="text-xs text-slate-500 mt-2">Design polish · Real-time dashboards</p>
+  </div>
+
+  <!-- FEATURE CARDS -->
+  <div id="features" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+  <!-- EARLY ACCESS -->
+  <div class="pt-4 border-t border-white/10">
+    <p class="text-sm text-slate-400 mb-2">
+      Have a café? <span class="text-pink-400 font-semibold">Join the early access list →</span>
+    </p>
+
+    <input id="email" type="email" placeholder="Enter email"
+      class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 mb-3">
+
+    <button onclick="joinEarlyAccess()"
+      class="w-full py-3 rounded-xl bg-white text-black font-extrabold">
+      Join waitlist
+    </button>
+
+    <p id="msg" class="text-sm mt-3"></p>
+  </div>
+
+</section>
+</main>
+
+<script>
+lucide.createIcons();
+
+const API = "http://localhost:5000/api";
+
+fetch(API + "/status")
+.then(r => r.json())
+.then(d => {
+  document.getElementById("build-state").innerText = d.buildState;
+  document.getElementById("progress-text").innerText = d.progress + "%";
+  document.getElementById("progress-bar").style.width = d.progress + "%";
+})
+.catch(()=> {
+  document.getElementById("progress-bar").style.width="82%";
+});
+
+fetch(API + "/features")
+.then(r => r.json())
+.then(data => {
+  document.getElementById("features").innerHTML = data.map(f => `
+    <div class="glass p-4 rounded-xl">
+      <h4 class="font-bold">${f.title}</h4>
+      <p class="text-sm text-slate-400">${f.description}</p>
+      <span class="text-xs text-pink-400 font-bold">${f.status}</span>
+    </div>
+  `).join("");
+});
+
+function joinEarlyAccess(){
+  const email=document.getElementById("email").value;
+  fetch(API+"/early-access",{
+    method:"POST",
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email})
+  }).then(r=>r.json()).then(d=>{
+    document.getElementById("msg").innerText=d.message;
+  });
+}
+</script>
+
+</body>
+</html>
